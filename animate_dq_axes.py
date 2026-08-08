@@ -1,4 +1,4 @@
-"""Animate the direct and quadrature axes of a synchronous machine."""
+"""Animate a salient two-pole synchronous machine and its d-q axes."""
 
 from __future__ import annotations
 
@@ -7,99 +7,223 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.animation import FFMpegWriter, FuncAnimation, PillowWriter
+from matplotlib.animation import FFMpegWriter, FuncAnimation
+from matplotlib.patches import Circle, Polygon, Wedge
 
 
-def create_animation(output_path: Path, duration: float, fps: int, dpi: int) -> None:
-    """Create and save the educational dq-axis animation."""
-    frame_count = int(duration * fps)
-    time = np.linspace(0.0, duration, frame_count, endpoint=False)
-    electrical_frequency = 1.0
-    angles = 2.0 * np.pi * electrical_frequency * time
+BACKGROUND = "#ffffff"
+STATOR = "#b8b8b8"
+ROTOR = "#d0d0d0"
+EDGE = "#171717"
+ALPHA = "#d95b63"
+BETA = "#55a0bf"
+DIRECT = "#1d1d1d"
+QUADRATURE = "#1d1d1d"
+CURRENT = "#d47b16"
+FLUX = "#7f4a36"
 
-    figure, axis = plt.subplots(figsize=(12.8, 7.2), facecolor="#08111f")
-    axis.set_facecolor("#08111f")
+
+def axis_vectors(angle: float) -> tuple[np.ndarray, np.ndarray]:
+    """Return unit vectors for the direct and quadrature rotor axes."""
+    direct = np.array([np.cos(angle), np.sin(angle)])
+    quadrature = np.array([-np.sin(angle), np.cos(angle)])
+    return direct, quadrature
+
+
+def rotate_points(points: np.ndarray, angle: float) -> np.ndarray:
+    """Rotate two-dimensional points counterclockwise about the origin."""
+    rotation = np.array(
+        [[np.cos(angle), -np.sin(angle)], [np.sin(angle), np.cos(angle)]]
+    )
+    return np.asarray(points) @ rotation.T
+
+
+def rotor_outline() -> np.ndarray:
+    """Return a two-pole salient rotor outline aligned with the d axis."""
+    return np.array(
+        [
+            [-0.92, 0.42],
+            [-0.82, 0.56],
+            [-0.48, 0.46],
+            [-0.48, 0.31],
+            [0.48, 0.31],
+            [0.48, 0.46],
+            [0.82, 0.56],
+            [0.92, 0.42],
+            [0.92, -0.42],
+            [0.82, -0.56],
+            [0.48, -0.46],
+            [0.48, -0.31],
+            [-0.48, -0.31],
+            [-0.48, -0.46],
+            [-0.82, -0.56],
+            [-0.92, -0.42],
+        ]
+    )
+
+
+def arrow_endpoint(vector: np.ndarray, length: float) -> tuple[float, float]:
+    return float(vector[0] * length), float(vector[1] * length)
+
+
+def configure_axis(axis: plt.Axes) -> None:
     axis.set_aspect("equal")
-    axis.set_xlim(-1.35, 1.35)
-    axis.set_ylim(-1.35, 1.35)
+    axis.set_xlim(-1.34, 1.34)
+    axis.set_ylim(-1.47, 1.47)
     axis.axis("off")
 
-    phase_angles = np.deg2rad([0.0, 120.0, 240.0])
-    phase_colors = ["#ff6b6b", "#51cf66", "#4dabf7"]
-    phase_labels = ["a-axis", "b-axis", "c-axis"]
-    for phase_angle, color, label in zip(phase_angles, phase_colors, phase_labels):
-        axis.arrow(
-            0.0,
-            0.0,
-            1.05 * np.cos(phase_angle),
-            1.05 * np.sin(phase_angle),
-            width=0.006,
-            head_width=0.055,
-            head_length=0.08,
-            color=color,
-            alpha=0.75,
-            length_includes_head=True,
-        )
-        axis.text(
-            1.16 * np.cos(phase_angle),
-            1.16 * np.sin(phase_angle),
-            label,
-            color=color,
-            fontsize=13,
-            ha="center",
-            va="center",
-        )
 
-    rotor = plt.Circle((0.0, 0.0), 0.48, fill=False, linewidth=3.0, color="#dbe4f0")
-    rotor_core = plt.Circle((0.0, 0.0), 0.08, color="#dbe4f0")
-    axis.add_patch(rotor)
-    axis.add_patch(rotor_core)
+def create_animation(
+    output_path: Path,
+    duration: float,
+    fps: int,
+    dpi: int,
+    revolutions: float,
+) -> None:
+    """Render a reference-inspired vertical animation to MP4."""
+    frame_count = max(2, int(duration * fps))
+    angles = np.linspace(np.deg2rad(48.0), np.deg2rad(48.0) - 2.0 * np.pi * revolutions, frame_count)
 
-    d_line, = axis.plot([], [], color="#ffd43b", linewidth=4.0, label="d-axis (direct)")
-    q_line, = axis.plot([], [], color="#da77f2", linewidth=4.0, label="q-axis (quadrature)")
-    rotor_bar, = axis.plot([], [], color="#f8f9fa", linewidth=8.0, solid_capstyle="round")
-    emf_vector, = axis.plot([], [], color="#20c997", linewidth=3.0, linestyle="--", label="rotating vector")
-    theta_arc, = axis.plot([], [], color="#adb5bd", linewidth=1.8)
-    theta_text = axis.text(0.0, -1.22, "", color="#adb5bd", fontsize=13, ha="center")
-    title = axis.text(0.0, 1.25, "SYNCHRONOUS MACHINE — d-q REFERENCE FRAME", color="#f8f9fa", fontsize=18, ha="center", weight="bold")
-    subtitle = axis.text(0.0, 1.10, "Rotor axes rotate synchronously with the electrical field", color="#adb5bd", fontsize=11, ha="center")
-    axis.legend(loc="lower left", bbox_to_anchor=(-0.02, -0.02), frameon=False, labelcolor="#f8f9fa", fontsize=10)
+    figure, axis = plt.subplots(figsize=(7.2, 12.8), facecolor=BACKGROUND)
+    figure.subplots_adjust(left=0.02, right=0.98, top=0.92, bottom=0.08)
+    axis.set_facecolor(BACKGROUND)
+    configure_axis(axis)
+
+    axis.add_patch(Circle((0.0, 0.0), 1.18, facecolor=STATOR, edgecolor=EDGE, linewidth=2.7, zorder=0))
+    axis.add_patch(Circle((0.0, 0.0), 0.88, facecolor=BACKGROUND, edgecolor="none", zorder=1))
+
+    phase_positions = np.deg2rad([90.0, 30.0, -30.0, -90.0, -150.0, 150.0])
+    phase_colors = ["#e7332a", "#2384b6", "#aa4e39", "#e7332a", "#2384b6", "#aa4e39"]
+    phase_signs = ["×", "×", "×", "·", "·", "·"]
+    for slot_angle, color, sign in zip(phase_positions, phase_colors, phase_signs):
+        position = 0.93 * np.array([np.cos(slot_angle), np.sin(slot_angle)])
+        axis.add_patch(Circle(position, 0.057, facecolor=BACKGROUND, edgecolor="#d8d8d8", linewidth=1.4, zorder=14))
+        axis.text(position[0], position[1], sign, color=color, fontsize=18, ha="center", va="center", weight="bold", zorder=15)
+
+    alpha_line, = axis.plot([0.0, 1.42], [0.0, 0.0], color=ALPHA, linewidth=1.7, zorder=4)
+    beta_angle = np.deg2rad(120.0)
+    beta_line, = axis.plot(
+        [0.0, 1.38 * np.cos(beta_angle)],
+        [0.0, 1.38 * np.sin(beta_angle)],
+        color=BETA,
+        linewidth=1.7,
+        zorder=4,
+    )
+    axis.text(1.22, 0.03, r"$a_s$", color=ALPHA, fontsize=18, ha="left", va="center")
+    axis.text(1.38 * np.cos(beta_angle), 1.38 * np.sin(beta_angle), r"$b_s$", color=BETA, fontsize=18, ha="center", va="bottom")
+
+    rotor_patch = Polygon(rotor_outline(), closed=True, facecolor=ROTOR, edgecolor=EDGE, linewidth=2.7, zorder=5)
+    axis.add_patch(rotor_patch)
+    axis.add_patch(Circle((0.0, 0.0), 0.055, facecolor="#777777", edgecolor=EDGE, linewidth=1.2, zorder=10))
+
+    d_line, = axis.plot([], [], color=DIRECT, linewidth=2.0, zorder=9)
+    q_line, = axis.plot([], [], color=QUADRATURE, linewidth=1.7, zorder=9)
+    flux_line, = axis.plot([], [], color=FLUX, linewidth=2.2, zorder=9)
+    current_line, = axis.plot([], [], color=CURRENT, linewidth=2.4, zorder=9)
+    current_projection_x, = axis.plot([], [], color=ALPHA, linewidth=1.2, linestyle="--", alpha=0.65, zorder=8)
+    current_projection_y, = axis.plot([], [], color=BETA, linewidth=1.2, linestyle="--", alpha=0.65, zorder=8)
+    theta_arc, = axis.plot([], [], color="#555555", linewidth=1.2, zorder=9)
+
+    winding_base = np.column_stack([np.linspace(-0.43, 0.43, 7), np.full(7, 0.38)])
+    winding_return_base = np.column_stack([np.linspace(-0.43, 0.43, 7), np.full(7, -0.38)])
+    winding_dots = axis.scatter([], [], s=82, marker="o", facecolors=BACKGROUND, edgecolors=EDGE, linewidths=1.5, zorder=11)
+    winding_cross_circles = axis.scatter([], [], s=82, marker="o", facecolors=BACKGROUND, edgecolors=EDGE, linewidths=1.5, zorder=11)
+    winding_dot_symbols = axis.scatter([], [], s=25, marker=".", color=EDGE, zorder=12)
+    winding_cross_symbols = axis.scatter([], [], s=48, marker="x", color=EDGE, linewidths=1.6, zorder=12)
+
+    d_label = axis.text(0.0, 0.0, r"$d$", color=DIRECT, fontsize=18, zorder=13)
+    q_label = axis.text(0.0, 0.0, r"$q$", color=QUADRATURE, fontsize=18, zorder=13)
+    flux_label = axis.text(0.0, 0.0, r"$\lambda_r$", color=FLUX, fontsize=18, zorder=13)
+    current_label = axis.text(0.0, 0.0, r"$i_s$", color=CURRENT, fontsize=18, zorder=13)
+    theta_label = axis.text(0.0, 0.0, r"$\theta_r$", color="#555555", fontsize=16, zorder=13)
+
+    axis.text(0.0, 1.42, "SALIENT TWO-POLE SYNCHRONOUS MACHINE", ha="center", va="bottom", fontsize=17, weight="bold", color=EDGE)
+    axis.text(0.0, -1.38, "stationary a-b frame   •   rotating d-q frame", ha="center", va="top", fontsize=13, color="#555555")
 
     def update(frame: int):
         angle = angles[frame]
-        q_angle = angle + np.pi / 2.0
-        d_line.set_data([0.0, 0.95 * np.cos(angle)], [0.0, 0.95 * np.sin(angle)])
-        q_line.set_data([0.0, 0.95 * np.cos(q_angle)], [0.0, 0.95 * np.sin(q_angle)])
-        rotor_bar.set_data([0.48 * np.cos(angle), -0.48 * np.cos(angle)], [0.48 * np.sin(angle), -0.48 * np.sin(angle)])
-        emf_vector.set_data([0.0, 0.82 * np.cos(q_angle)], [0.0, 0.82 * np.sin(q_angle)])
-        arc_angles = np.linspace(0.0, angle, 80)
-        theta_arc.set_data(0.22 * np.cos(arc_angles), 0.22 * np.sin(arc_angles))
-        theta_degrees = np.degrees(angle) % 360.0
-        theta_text.set_text(f"θ = {theta_degrees:05.1f}° electrical")
-        return d_line, q_line, rotor_bar, emf_vector, theta_arc, theta_text
+        direct, quadrature = axis_vectors(angle)
+        rotor_patch.set_xy(rotate_points(rotor_outline(), angle))
 
-    animation = FuncAnimation(figure, update, frames=frame_count, interval=1000.0 / fps, blit=True)
+        d_end = np.array(arrow_endpoint(direct, 1.22))
+        q_end = np.array(arrow_endpoint(quadrature, 1.22))
+        flux_end = direct * 0.92
+        current_angle = angle + np.deg2rad(63.0)
+        current_end = 0.95 * np.array([np.cos(current_angle), np.sin(current_angle)])
+
+        d_line.set_data([-d_end[0], d_end[0]], [-d_end[1], d_end[1]])
+        q_line.set_data([-q_end[0], q_end[0]], [-q_end[1], q_end[1]])
+        flux_line.set_data([0.0, flux_end[0]], [0.0, flux_end[1]])
+        current_line.set_data([0.0, current_end[0]], [0.0, current_end[1]])
+        current_projection_x.set_data([current_end[0], current_end[0]], [0.0, current_end[1]])
+        current_projection_y.set_data([0.0, current_end[0]], [current_end[1], current_end[1]])
+
+        signed_angle = np.arctan2(direct[1], direct[0])
+        arc_angles = np.linspace(0.0, signed_angle, 60)
+        theta_arc.set_data(0.23 * np.cos(arc_angles), 0.23 * np.sin(arc_angles))
+
+        dots = rotate_points(winding_base, angle)
+        crosses = rotate_points(winding_return_base, angle)
+        winding_dots.set_offsets(dots)
+        winding_dot_symbols.set_offsets(dots)
+        winding_cross_circles.set_offsets(crosses)
+        winding_cross_symbols.set_offsets(crosses)
+
+        d_label.set_position(d_end * 1.03)
+        q_label.set_position(q_end * 1.03)
+        flux_label.set_position(flux_end * 0.82 + quadrature * 0.06)
+        current_label.set_position(current_end * 1.03)
+        theta_mid = signed_angle / 2.0
+        theta_label.set_position((0.3 * np.cos(theta_mid), 0.3 * np.sin(theta_mid)))
+        return (
+            rotor_patch,
+            d_line,
+            q_line,
+            flux_line,
+            current_line,
+            current_projection_x,
+            current_projection_y,
+            theta_arc,
+            winding_dots,
+            winding_dot_symbols,
+            winding_cross_circles,
+            winding_cross_symbols,
+            d_label,
+            q_label,
+            flux_label,
+            current_label,
+            theta_label,
+        )
+
+    animation = FuncAnimation(
+        figure,
+        update,
+        frames=frame_count,
+        interval=1000.0 / fps,
+        blit=True,
+    )
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    try:
-        animation.save(output_path, writer=FFMpegWriter(fps=fps, bitrate=3000), dpi=dpi)
-    except (FileNotFoundError, RuntimeError):
-        fallback_path = output_path.with_suffix(".gif")
-        animation.save(fallback_path, writer=PillowWriter(fps=fps), dpi=dpi)
-        raise RuntimeError(f"FFmpeg was not available. GIF fallback created at {fallback_path}")
-    finally:
-        plt.close(figure)
+    animation.save(output_path, writer=FFMpegWriter(fps=fps, bitrate=4500), dpi=dpi)
+    plt.close(figure)
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=Path("outputs/dq_axes_synchronous_machine.mp4"))
-    parser.add_argument("--duration", type=float, default=8.0)
+    parser.add_argument("--output", type=Path, default=Path("outputs/salient_two_pole_dq_animation.mp4"))
+    parser.add_argument("--duration", type=float, default=20.0)
     parser.add_argument("--fps", type=int, default=30)
-    parser.add_argument("--dpi", type=int, default=120)
+    parser.add_argument("--dpi", type=int, default=100)
+    parser.add_argument("--revolutions", type=float, default=5.0)
     return parser.parse_args()
 
 
 if __name__ == "__main__":
     arguments = parse_args()
-    create_animation(arguments.output, arguments.duration, arguments.fps, arguments.dpi)
+    create_animation(
+        arguments.output,
+        arguments.duration,
+        arguments.fps,
+        arguments.dpi,
+        arguments.revolutions,
+    )
     print(f"Animation saved to {arguments.output.resolve()}")
