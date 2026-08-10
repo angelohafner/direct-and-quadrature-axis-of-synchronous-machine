@@ -150,9 +150,9 @@ def create_animation(
     figure.text(
         0.035,
         0.948,
-        "ROTATING MAGNETIC FIELD  |  THREE PHASES  ->  CLARKE alpha-beta",
+        "ROTATING MAGNETIC FIELD",
         color=INK,
-        fontsize=16,
+        fontsize=17,
         weight="bold",
         ha="left",
     )
@@ -291,7 +291,7 @@ def create_animation(
     ]
     waveform_readout = waveform_axis.text(0.01, 0.08, "", transform=waveform_axis.transAxes, color=INK, fontsize=8, va="bottom")
 
-    formula_text = figure.text(0.5, 0.035, "", color=INK, fontsize=10, ha="center", va="center")
+    formula_text = figure.text(0.5, 0.075, "", color=INK, fontsize=10, ha="center", va="center")
 
     chapter_titles = {
         "intro": "SPATIAL WINDING AXES",
@@ -310,15 +310,15 @@ def create_animation(
         r"$|\vec{\Phi}_s|=\sqrt{\Phi_\alpha^2+\Phi_\beta^2}=\Phi_m$"
     )
     clarke_formula = (
-        r"$\begin{bmatrix}i_\alpha\\i_\beta\\i_0\end{bmatrix}="
-        r"\frac{2}{3}\begin{bmatrix}1&-\frac12&-\frac12\\"
-        r"0&\frac{\sqrt3}{2}&-\frac{\sqrt3}{2}\\"
-        r"\frac12&\frac12&\frac12\end{bmatrix}"
-        r"\begin{bmatrix}i_a\\i_b\\i_c\end{bmatrix}$"
-        r"    $i_0=0$"
+        "Clarke matrix\n"
+        "[i_alpha, i_beta, i_0]^T = (2/3) [\n"
+        "  1       -1/2        -1/2\n"
+        "  0        sqrt(3)/2  -sqrt(3)/2\n"
+        "  1/2      1/2         1/2\n"
+        "] [i_a, i_b, i_c]^T    i_0 = 0"
     )
     synthesis_formula = (
-        r"$\vec{i}_s=\frac23(i_a\hat a+i_b\hat b+i_c\hat c)"
+        r"$\vec{i}_s=\frac{2}{3}(i_a\hat a+i_b\hat b+i_c\hat c)"
         r"=i_\alpha\hat\alpha+i_\beta\hat\beta$"
         r"    same rotating tip"
     )
@@ -390,7 +390,7 @@ def create_animation(
         elif current_chapter == "synthesis":
             formula_text.set_text(synthesis_formula)
         else:
-            formula_text.set_text(r"$\hat a=(1,0)$    $\hat b=(-1/2,\sqrt3/2)$    $\hat c=(-1/2,-\sqrt3/2)$")
+            formula_text.set_text(r"$\hat a=(1,0)$    $\hat b=(-1/2,\sqrt{3}/2)$    $\hat c=(-1/2,-\sqrt{3}/2)$")
 
         return (
             *waveform_lines,
@@ -421,7 +421,7 @@ def create_animation(
         update,
         frames=frame_count,
         interval=1000.0 / fps,
-        blit=True,
+        blit=False,
     )
     output_path.parent.mkdir(parents=True, exist_ok=True)
     animation.save(output_path, writer=FFMpegWriter(fps=fps, bitrate=5000), dpi=dpi)
