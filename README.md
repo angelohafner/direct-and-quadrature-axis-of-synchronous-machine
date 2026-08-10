@@ -13,14 +13,14 @@ The new animation explains how balanced sinusoidal currents in three stator wind
 - stationary orthogonal `alpha-beta` projections;
 - the Clarke matrix, zero-sequence condition, and final `abc -> Clarke -> alpha-beta` equivalence.
 
-The validated output is [`outputs/rotating_field_clarke_animation.mp4`](outputs/rotating_field_clarke_animation.mp4).
+The validated high-quality output is [`outputs/rotating_field_clarke_1080p_60fps.mp4`](outputs/rotating_field_clarke_1080p_60fps.mp4).
 
 | Property | Value |
 | --- | ---: |
 | Container / codec | MP4 / H.264 |
-| Resolution | 1280 x 720 px |
+| Resolution | 1920 x 1080 px |
 | Aspect ratio | 16:9 landscape |
-| Frame rate | 30 fps |
+| Frame rate | 60 fps |
 | Duration | 40 s |
 | Electrical rotation | 2 revolutions |
 
@@ -42,6 +42,14 @@ Generate it with:
 
 ```powershell
 python animate_rotating_field_clarke.py
+```
+
+The three vector panels use the same `+/-1.78` visual limit, and every vector arrow uses the same line width so their geometric comparison is not distorted by panel scaling or stroke weight.
+
+The high-quality render used for the validated artifact is:
+
+```powershell
+python animate_rotating_field_clarke.py --duration 40 --fps 60 --dpi 150 --revolutions 2 --output outputs/rotating_field_clarke_1080p_60fps.mp4
 ```
 
 Example with custom rendering settings:

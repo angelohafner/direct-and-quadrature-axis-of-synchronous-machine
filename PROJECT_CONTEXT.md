@@ -69,6 +69,7 @@ The repository now also contains `animate_rotating_field_clarke.py`, a synchroni
 - The animation chapters cover fixed `a/b/c` axes, signed flux-vector addition, constant-magnitude rotation, stationary orthogonal components, Clarke geometry, and the final `abc -> Clarke -> alpha-beta` synthesis.
 - All visible animation labels are in English and all equations are represented with Matplotlib mathtext or explicit mathematical text.
 - Geometry-overlaid labels use opaque white backgrounds and the alpha-beta labels are offset beyond the resultant circle so traces remain legible.
+- The three vector panels share the `+/-1.78` spatial scale and all vector arrows share one line width, preserving visual comparability across the stator, vector-sum, and alpha-beta views.
 
 ### Geometry and equations
 
@@ -84,9 +85,19 @@ The balanced currents are `cos(theta)`, `cos(theta - 120 deg)`, and `cos(theta -
 
 The Clarke implementation uses the `2/3` matrix from the specification. For the balanced system, `i_a + i_b + i_c = 0`, so the zero-sequence component is `i_0 = 0`. The alpha-beta panel uses a scale-matched flux vector so that the three-phase and orthogonal descriptions share the same physical tip; the normalized quadrature pair is also shown in the chapter formula.
 
-### Validated artifact
+### Validated artifacts
 
-`outputs/rotating_field_clarke_animation.mp4` was rendered with:
+The current high-quality artifact is `outputs/rotating_field_clarke_1080p_60fps.mp4`, rendered with:
+
+- H.264 in MP4;
+- 1920 x 1080 pixels;
+- 60 fps;
+- 40 seconds;
+- two electrical revolutions;
+- 2,400 frames;
+- non-empty output size of 18,899,035 bytes at the last validation.
+
+The earlier preview artifact `outputs/rotating_field_clarke_animation.mp4` was rendered with:
 
 - H.264 in MP4;
 - 1280 x 720 pixels;
@@ -99,6 +110,8 @@ Validation commands:
 
 ```powershell
 python -m unittest discover -s tests -v
+python animate_rotating_field_clarke.py --duration 40 --fps 60 --dpi 150 --revolutions 2 --output outputs/rotating_field_clarke_1080p_60fps.mp4
+ffprobe -v error -show_entries stream=width,height,r_frame_rate,codec_name,nb_frames -show_entries format=duration,size -of default=noprint_wrappers=1 outputs/rotating_field_clarke_1080p_60fps.mp4
 python animate_rotating_field_clarke.py --duration 40 --fps 30 --dpi 100 --revolutions 2 --output outputs/rotating_field_clarke_animation.mp4
 ffprobe -v error -show_entries stream=width,height,r_frame_rate,codec_name -show_entries format=duration,size -of default=noprint_wrappers=1 outputs/rotating_field_clarke_animation.mp4
 ```

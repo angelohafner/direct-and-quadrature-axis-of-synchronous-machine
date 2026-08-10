@@ -30,6 +30,8 @@ RESULTANT = "#18212b"
 ALPHA_COLOR = "#b45f06"
 BETA_COLOR = "#7846a8"
 ACCENT = "#0b7285"
+VECTOR_PANEL_LIMIT = 1.78
+VECTOR_ARROW_WIDTH = 2.4
 
 
 def representative_angles() -> np.ndarray:
@@ -211,9 +213,9 @@ def create_animation(
     alpha_beta_axis = figure.add_subplot(grid_spec[1:, 2])
 
     configure_waveform_axis(waveform_axis)
-    configure_spatial_axis(abc_axis, limit=1.28)
-    configure_spatial_axis(resultant_axis, limit=1.78)
-    configure_spatial_axis(alpha_beta_axis, limit=1.78)
+    configure_spatial_axis(abc_axis, limit=VECTOR_PANEL_LIMIT)
+    configure_spatial_axis(resultant_axis, limit=VECTOR_PANEL_LIMIT)
+    configure_spatial_axis(alpha_beta_axis, limit=VECTOR_PANEL_LIMIT)
 
     figure.text(
         0.035,
@@ -313,8 +315,8 @@ def create_animation(
     abc_axis.add_patch(Circle((0.0, 0.0), 0.76, facecolor=PANEL, edgecolor=GRID, linewidth=1.0, zorder=1))
     abc_axis.text(0.0, 0.0, "stator\ncenter", color=MUTED, fontsize=7, ha="center", va="center", zorder=4)
 
-    phase_arrows = [make_arrow(abc_axis, color, linewidth=2.1, alpha=0.92) for color in PHASE_COLORS]
-    abc_resultant_arrow = make_arrow(abc_axis, RESULTANT, linewidth=3.0, alpha=1.0)
+    phase_arrows = [make_arrow(abc_axis, color, linewidth=VECTOR_ARROW_WIDTH, alpha=0.92) for color in PHASE_COLORS]
+    abc_resultant_arrow = make_arrow(abc_axis, RESULTANT, linewidth=VECTOR_ARROW_WIDTH, alpha=1.0)
     abc_resultant_arrow.set_zorder(10)
     phase_vector_text = abc_axis.text(0.0, -1.22, "", color=INK, fontsize=7.3, ha="center", va="top")
     abc_note = abc_axis.text(0.0, 1.22, "", color=ACCENT, fontsize=7.5, ha="center", va="bottom", weight="bold")
@@ -324,8 +326,8 @@ def create_animation(
     resultant_axis.plot([0.0, 0.0], [-1.62, 1.62], color=GRID, linewidth=0.8, zorder=0)
     resultant_axis.text(1.58, -0.12, r"$x$", color=MUTED, fontsize=8, ha="right")
     resultant_axis.text(0.08, 1.61, r"$y$", color=MUTED, fontsize=8, va="top")
-    sum_arrows = [make_arrow(resultant_axis, color, linewidth=1.8, alpha=0.78) for color in PHASE_COLORS]
-    resultant_arrow = make_arrow(resultant_axis, RESULTANT, linewidth=3.2, alpha=1.0)
+    sum_arrows = [make_arrow(resultant_axis, color, linewidth=VECTOR_ARROW_WIDTH, alpha=0.78) for color in PHASE_COLORS]
+    resultant_arrow = make_arrow(resultant_axis, RESULTANT, linewidth=VECTOR_ARROW_WIDTH, alpha=1.0)
     resultant_arrow.set_zorder(10)
     resultant_tip = resultant_axis.scatter([0.0], [0.0], s=34, color=ACCENT, zorder=11)
     resultant_axis.text(-1.68, -1.69, r"$|\vec{\Phi}_s|=\frac{3}{2}\Phi_m$", color=INK, fontsize=9, ha="left")
@@ -358,9 +360,9 @@ def create_animation(
         zorder=12,
     )
     alpha_beta_axis.add_patch(Circle((0.0, 0.0), 1.5, facecolor="none", edgecolor=ACCENT, linewidth=1.1, linestyle="--", alpha=0.55, zorder=1))
-    alpha_arrow = make_arrow(alpha_beta_axis, ALPHA_COLOR, linewidth=2.7, alpha=0.95)
-    beta_arrow = make_arrow(alpha_beta_axis, BETA_COLOR, linewidth=2.7, alpha=0.95)
-    alpha_beta_resultant_arrow = make_arrow(alpha_beta_axis, RESULTANT, linewidth=3.2, alpha=1.0)
+    alpha_arrow = make_arrow(alpha_beta_axis, ALPHA_COLOR, linewidth=VECTOR_ARROW_WIDTH, alpha=0.95)
+    beta_arrow = make_arrow(alpha_beta_axis, BETA_COLOR, linewidth=VECTOR_ARROW_WIDTH, alpha=0.95)
+    alpha_beta_resultant_arrow = make_arrow(alpha_beta_axis, RESULTANT, linewidth=VECTOR_ARROW_WIDTH, alpha=1.0)
     alpha_beta_resultant_arrow.set_zorder(10)
     projection_vertical, = alpha_beta_axis.plot([], [], color=ALPHA_COLOR, linestyle="--", linewidth=1.1, alpha=0.7, zorder=4)
     projection_horizontal, = alpha_beta_axis.plot([], [], color=BETA_COLOR, linestyle="--", linewidth=1.1, alpha=0.7, zorder=4)

@@ -3,6 +3,8 @@ import unittest
 import numpy as np
 
 from animate_rotating_field_clarke import (
+    VECTOR_ARROW_WIDTH,
+    VECTOR_PANEL_LIMIT,
     alpha_beta_label_positions,
     chapter_formula,
     chapter_title,
@@ -43,6 +45,12 @@ class AnimationHelperTests(unittest.TestCase):
 
         self.assertGreater(positions["alpha"][0], 1.5)
         self.assertGreater(positions["beta"][1], 1.5)
+
+    def test_vector_panels_use_one_common_scale(self) -> None:
+        self.assertEqual(VECTOR_PANEL_LIMIT, 1.78)
+
+    def test_vector_arrows_use_one_common_linewidth(self) -> None:
+        self.assertEqual(VECTOR_ARROW_WIDTH, 2.4)
 
     def test_clarke_formula_uses_mathtext_for_symbols(self) -> None:
         formula = chapter_formula("clarke")
