@@ -2,3 +2,5 @@ __pycache__/
 *.py[cod]
 outputs/*preview*
 outputs/contact_sheet.png
+outputs/*smoke*
+outputs/inspection*/
