@@ -60,6 +60,24 @@ def chapter_for_time(elapsed: float, duration: float) -> str:
     return "synthesis"
 
 
+def opaque_white_bbox(pad: float = 2.0) -> dict[str, object]:
+    """Return a borderless opaque white background for labels over geometry."""
+    return {
+        "facecolor": "white",
+        "edgecolor": "none",
+        "alpha": 1.0,
+        "pad": pad,
+    }
+
+
+def alpha_beta_label_positions() -> dict[str, tuple[float, float]]:
+    """Return alpha-beta label positions just outside the resultant circle."""
+    return {
+        "alpha": (1.66, 0.08),
+        "beta": (0.08, 1.66),
+    }
+
+
 def make_arrow(axis: plt.Axes, color: str, linewidth: float = 2.0, alpha: float = 1.0) -> FancyArrowPatch:
     """Create an arrow patch whose endpoints can be updated frame by frame."""
     arrow = FancyArrowPatch(
@@ -266,8 +284,29 @@ def create_animation(
 
     alpha_beta_axis.plot([-1.62, 1.62], [0.0, 0.0], color=ALPHA_COLOR, linewidth=1.5, alpha=0.75, zorder=1)
     alpha_beta_axis.plot([0.0, 0.0], [-1.62, 1.62], color=BETA_COLOR, linewidth=1.5, alpha=0.75, zorder=1)
-    alpha_beta_axis.text(1.61, 0.08, r"$\alpha$", color=ALPHA_COLOR, fontsize=12, ha="right", weight="bold")
-    alpha_beta_axis.text(0.08, 1.61, r"$\beta$", color=BETA_COLOR, fontsize=12, va="top", weight="bold")
+    label_positions = alpha_beta_label_positions()
+    alpha_beta_axis.text(
+        *label_positions["alpha"],
+        r"$\alpha$",
+        color=ALPHA_COLOR,
+        fontsize=12,
+        ha="center",
+        va="center",
+        weight="bold",
+        bbox=opaque_white_bbox(2.5),
+        zorder=12,
+    )
+    alpha_beta_axis.text(
+        *label_positions["beta"],
+        r"$\beta$",
+        color=BETA_COLOR,
+        fontsize=12,
+        ha="center",
+        va="center",
+        weight="bold",
+        bbox=opaque_white_bbox(2.5),
+        zorder=12,
+    )
     alpha_beta_axis.add_patch(Circle((0.0, 0.0), 1.5, facecolor="none", edgecolor=ACCENT, linewidth=1.1, linestyle="--", alpha=0.55, zorder=1))
     alpha_arrow = make_arrow(alpha_beta_axis, ALPHA_COLOR, linewidth=2.7, alpha=0.95)
     beta_arrow = make_arrow(alpha_beta_axis, BETA_COLOR, linewidth=2.7, alpha=0.95)
@@ -276,20 +315,51 @@ def create_animation(
     projection_vertical, = alpha_beta_axis.plot([], [], color=ALPHA_COLOR, linestyle="--", linewidth=1.1, alpha=0.7, zorder=4)
     projection_horizontal, = alpha_beta_axis.plot([], [], color=BETA_COLOR, linestyle="--", linewidth=1.1, alpha=0.7, zorder=4)
     alpha_beta_tip = alpha_beta_axis.scatter([0.0], [0.0], s=34, color=ACCENT, zorder=11)
-    alpha_beta_readout = alpha_beta_axis.text(0.0, -1.53, "", color=INK, fontsize=7.5, ha="center", va="top")
+    alpha_beta_readout = alpha_beta_axis.text(
+        0.0,
+        -1.53,
+        "",
+        color=INK,
+        fontsize=7.5,
+        ha="center",
+        va="top",
+        bbox=opaque_white_bbox(2.5),
+        zorder=12,
+    )
     alpha_beta_axis.text(-1.68, 1.64, r"$i_0=0$", color=ACCENT, fontsize=9, ha="left", va="top", weight="bold")
 
     waveform_lines = [
         waveform_axis.plot(wave_angles, wave_currents[:, index], color=PHASE_COLORS[index], linewidth=1.9, label=[r"$i_a$", r"$i_b$", r"$i_c$"][index])[0]
         for index in range(3)
     ]
-    waveform_axis.legend(loc="upper right", frameon=False, ncol=3, fontsize=8, handlelength=1.8)
+    waveform_legend = waveform_axis.legend(
+        loc="upper right",
+        frameon=True,
+        facecolor="white",
+        framealpha=1.0,
+        edgecolor="none",
+        borderpad=0.65,
+        ncol=3,
+        fontsize=8,
+        handlelength=1.8,
+    )
+    waveform_legend.set_zorder(12)
     waveform_cursor = waveform_axis.axvline(0.0, color=RESULTANT, linewidth=1.4, alpha=0.82, zorder=5)
     waveform_points = [
         waveform_axis.plot([0.0], [0.0], marker="o", markersize=5.2, color=PHASE_COLORS[index], zorder=8)[0]
         for index in range(3)
     ]
-    waveform_readout = waveform_axis.text(0.01, 0.08, "", transform=waveform_axis.transAxes, color=INK, fontsize=8, va="bottom")
+    waveform_readout = waveform_axis.text(
+        0.01,
+        0.08,
+        "",
+        transform=waveform_axis.transAxes,
+        color=INK,
+        fontsize=8,
+        va="bottom",
+        bbox=opaque_white_bbox(3.0),
+        zorder=12,
+    )
 
     formula_text = figure.text(0.5, 0.075, "", color=INK, fontsize=10, ha="center", va="center")
 

@@ -68,6 +68,7 @@ The repository now also contains `animate_rotating_field_clarke.py`, a synchroni
 - `animate_rotating_field_clarke.py` synchronizes a waveform strip, a top-view stator cross-section, a vector-sum panel, and an alpha-beta projection panel from one electrical angle.
 - The animation chapters cover fixed `a/b/c` axes, signed flux-vector addition, constant-magnitude rotation, stationary orthogonal components, Clarke geometry, and the final `abc -> Clarke -> alpha-beta` synthesis.
 - All visible animation labels are in English and all equations are represented with Matplotlib mathtext or explicit mathematical text.
+- Geometry-overlaid labels use opaque white backgrounds and the alpha-beta labels are offset beyond the resultant circle so traces remain legible.
 
 ### Geometry and equations
 

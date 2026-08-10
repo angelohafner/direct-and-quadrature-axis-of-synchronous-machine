@@ -3,8 +3,10 @@ import unittest
 import numpy as np
 
 from animate_rotating_field_clarke import (
+    alpha_beta_label_positions,
     chapter_for_time,
     electrical_angle,
+    opaque_white_bbox,
     representative_angles,
 )
 
@@ -26,6 +28,19 @@ class AnimationHelperTests(unittest.TestCase):
         self.assertEqual(chapter_for_time(22.0, 40.0), "quadrature")
         self.assertEqual(chapter_for_time(30.0, 40.0), "clarke")
         self.assertEqual(chapter_for_time(38.0, 40.0), "synthesis")
+
+    def test_label_background_is_opaque_white(self) -> None:
+        bbox = opaque_white_bbox()
+
+        self.assertEqual(bbox["facecolor"], "white")
+        self.assertEqual(bbox["edgecolor"], "none")
+        self.assertEqual(bbox["alpha"], 1.0)
+
+    def test_alpha_beta_labels_are_offset_from_resultant_circle(self) -> None:
+        positions = alpha_beta_label_positions()
+
+        self.assertGreater(positions["alpha"][0], 1.5)
+        self.assertGreater(positions["beta"][1], 1.5)
 
 
 if __name__ == "__main__":
