@@ -78,6 +78,56 @@ def alpha_beta_label_positions() -> dict[str, tuple[float, float]]:
     }
 
 
+def chapter_title(chapter: str) -> str:
+    """Return the visible title for a teaching chapter."""
+    titles = {
+        "intro": "SPATIAL WINDING AXES",
+        "three_phase": "THREE PHASES  |  FIXED AXES  |  VECTOR SUM",
+        "quadrature": "ONE ROTATING VECTOR  |  TWO ORTHOGONAL COMPONENTS",
+        "clarke": "CLARKE  |  SAME VECTOR, NEW COORDINATES",
+        "synthesis": r"$abc\;\rightarrow\;\mathrm{Clarke}\;\rightarrow\;\alpha\beta$",
+    }
+    return titles[chapter]
+
+
+def chapter_formula(chapter: str) -> str:
+    """Return chapter equations with all mathematical quantities in MathText."""
+    formulas = {
+        "intro": (
+            r"$\hat a=(1,0)$    "
+            r"$\hat b=(-1/2,\sqrt{3}/2)$    "
+            r"$\hat c=(-1/2,-\sqrt{3}/2)$"
+        ),
+        "three_phase": (
+            r"$\vec{\Phi}_s=\vec{\Phi}_a+\vec{\Phi}_b+\vec{\Phi}_c$"
+            r"    $i_a+i_b+i_c=0$"
+        ),
+        "quadrature": (
+            r"$\Phi_\alpha=\Phi_m\cos(\omega t)$    "
+            r"$\Phi_\beta=\Phi_m\sin(\omega t)$    "
+            r"$|\vec{\Phi}_s|=\sqrt{\Phi_\alpha^2+\Phi_\beta^2}=\Phi_m$"
+            "\n"
+            r"scale-matched tip: $\Phi_{s,\mathrm{peak}}=\frac{3}{2}\Phi_m$"
+        ),
+        "clarke": (
+            "Clarke matrix\n"
+            r"$[i_\alpha\;i_\beta\;i_0]^T=\frac{2}{3}$ "
+            r"$[\,1\;\;-\frac{1}{2}\;\;-\frac{1}{2}\,]$"
+            "\n"
+            r"$[\,0\;\;\frac{\sqrt{3}}{2}\;\;-\frac{\sqrt{3}}{2}\,]$"
+            "\n"
+            r"$[\,\frac{1}{2}\;\;\frac{1}{2}\;\;\frac{1}{2}\,]$ "
+            r"$[i_a\;i_b\;i_c]^T$    $i_0=0$"
+        ),
+        "synthesis": (
+            r"$\vec{i}_s=\frac{2}{3}(i_a\hat a+i_b\hat b+i_c\hat c)$"
+            r"$=i_\alpha\hat\alpha+i_\beta\hat\beta$"
+            "    same rotating tip"
+        ),
+    }
+    return formulas[chapter]
+
+
 def make_arrow(axis: plt.Axes, color: str, linewidth: float = 2.0, alpha: float = 1.0) -> FancyArrowPatch:
     """Create an arrow patch whose endpoints can be updated frame by frame."""
     arrow = FancyArrowPatch(
@@ -194,7 +244,7 @@ def create_animation(
     )
     abc_axis.set_title("STATOR: THREE FIXED SPATIAL AXES", color=INK, fontsize=10, pad=4)
     resultant_axis.set_title("VECTOR SUM: CONSTANT MAGNITUDE", color=INK, fontsize=10, pad=4)
-    alpha_beta_axis.set_title("EQUIVALENT STATIONARY alpha-beta AXES", color=INK, fontsize=10, pad=4)
+    alpha_beta_axis.set_title(r"EQUIVALENT STATIONARY $\alpha$-$\beta$ AXES", color=INK, fontsize=10, pad=4)
 
     phase_lines = []
     phase_labels = []
@@ -363,36 +413,6 @@ def create_animation(
 
     formula_text = figure.text(0.5, 0.075, "", color=INK, fontsize=10, ha="center", va="center")
 
-    chapter_titles = {
-        "intro": "SPATIAL WINDING AXES",
-        "three_phase": "THREE PHASES  |  FIXED AXES  |  VECTOR SUM",
-        "quadrature": "ONE ROTATING VECTOR  |  TWO ORTHOGONAL COMPONENTS",
-        "clarke": "CLARKE  |  SAME VECTOR, NEW COORDINATES",
-        "synthesis": "abc  ->  CLARKE  ->  alpha-beta",
-    }
-    phase_formula = (
-        r"$\vec{\Phi}_s=\vec{\Phi}_a+\vec{\Phi}_b+\vec{\Phi}_c$"
-        r"    $i_a+i_b+i_c=0$"
-    )
-    quadrature_formula = (
-        r"$\Phi_\alpha=\Phi_m\cos(\omega t)$    "
-        r"$\Phi_\beta=\Phi_m\sin(\omega t)$    "
-        r"$|\vec{\Phi}_s|=\sqrt{\Phi_\alpha^2+\Phi_\beta^2}=\Phi_m$"
-    )
-    clarke_formula = (
-        "Clarke matrix\n"
-        "[i_alpha, i_beta, i_0]^T = (2/3) [\n"
-        "  1       -1/2        -1/2\n"
-        "  0        sqrt(3)/2  -sqrt(3)/2\n"
-        "  1/2      1/2         1/2\n"
-        "] [i_a, i_b, i_c]^T    i_0 = 0"
-    )
-    synthesis_formula = (
-        r"$\vec{i}_s=\frac{2}{3}(i_a\hat a+i_b\hat b+i_c\hat c)"
-        r"=i_\alpha\hat\alpha+i_\beta\hat\beta$"
-        r"    same rotating tip"
-    )
-
     def update(frame: int):
         elapsed = elapsed_values[frame]
         theta = electrical_angle(elapsed, duration, revolutions)
@@ -450,17 +470,8 @@ def create_animation(
             + rf"$i_\alpha={clarke_values[0]:+.2f}$    $i_\beta={clarke_values[1]:+.2f}$"
         )
 
-        chapter_text.set_text(chapter_titles[current_chapter])
-        if current_chapter == "three_phase":
-            formula_text.set_text(phase_formula)
-        elif current_chapter == "quadrature":
-            formula_text.set_text(quadrature_formula + r"    scale-matched tip: $\Phi_{s,peak}=3\Phi_m/2$")
-        elif current_chapter == "clarke":
-            formula_text.set_text(clarke_formula)
-        elif current_chapter == "synthesis":
-            formula_text.set_text(synthesis_formula)
-        else:
-            formula_text.set_text(r"$\hat a=(1,0)$    $\hat b=(-1/2,\sqrt{3}/2)$    $\hat c=(-1/2,-\sqrt{3}/2)$")
+        chapter_text.set_text(chapter_title(current_chapter))
+        formula_text.set_text(chapter_formula(current_chapter))
 
         return (
             *waveform_lines,

@@ -4,6 +4,8 @@ import numpy as np
 
 from animate_rotating_field_clarke import (
     alpha_beta_label_positions,
+    chapter_formula,
+    chapter_title,
     chapter_for_time,
     electrical_angle,
     opaque_white_bbox,
@@ -41,6 +43,22 @@ class AnimationHelperTests(unittest.TestCase):
 
         self.assertGreater(positions["alpha"][0], 1.5)
         self.assertGreater(positions["beta"][1], 1.5)
+
+    def test_clarke_formula_uses_mathtext_for_symbols(self) -> None:
+        formula = chapter_formula("clarke")
+
+        self.assertIn(r"i_\alpha", formula)
+        self.assertIn(r"i_\beta", formula)
+        self.assertIn(r"i_0", formula)
+        self.assertIn(r"\frac{2}{3}", formula)
+        self.assertIn(r"\sqrt{3}", formula)
+        self.assertNotIn("i_alpha", formula)
+
+    def test_synthesis_title_uses_mathtext_for_alpha_beta(self) -> None:
+        title = chapter_title("synthesis")
+
+        self.assertIn(r"\alpha", title)
+        self.assertIn(r"\beta", title)
 
 
 if __name__ == "__main__":
